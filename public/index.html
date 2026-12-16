@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draftloom — LoL draft prep for coaches · Pixelcraft</title>
+<meta name="description" content="Draftloom by Pixelcraft: League of Legends macro scouting and a Fearless-Draft-ready draft organizer for coaching staff.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b1220'/><path d='M6 22c6-14 14-14 20 0' stroke='%235eead4' stroke-width='3' fill='none'/><circle cx='16' cy='12' r='3' fill='%23fbbf24'/></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div><strong>Draftloom</strong><span class="by">by Pixelcraft</span></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab active" data-view="scout" role="tab">Scouting</button>
+    <button class="tab" data-view="draft" role="tab">Draft Room</button>
+    <button class="tab" data-view="method" role="tab">Methodology</button>
+  </nav>
+  <div class="dataset" id="datasetInfo"></div>
+</header>
+
+<div id="sampleBanner" class="sample-banner" hidden></div>
+<main>
+  <!-- ===================== SCOUTING ===================== -->
+  <section id="view-scout" class="view active">
+    <div class="filters card">
+      <label>Scout team
+        <select id="fTeam"></select>
+      </label>
+      <label>Compare with
+        <select id="fUs"></select>
+      </label>
+      <label>League
+        <select id="fLeague"><option value="">All leagues</option></select>
+      </label>
+      <label>Patch from
+        <select id="fPatchFrom"></select>
+      </label>
+      <label>Patch to
+        <select id="fPatchTo"></select>
+      </label>
+      <label>Side
+        <select id="fSide"><option value="">Both sides</option><option value="0">Blue side</option><option value="1">Red side</option></select>
+      </label>
+      <label>Series game
+        <select id="fGame"><option value="">All games</option><option value="1">Game 1</option><option value="2">Game 2</option><option value="3">Game 3+</option></select>
+      </label>
+      <button id="fReset" class="ghost">Reset</button>
+    </div>
+
+    <div class="summary" id="summary"></div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2>Coach brief</h2><span class="muted" id="briefScope"></span></div>
+        <ol class="brief" id="brief"></ol>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Fearless shift</h2><span class="muted">How picks change from Game 1 to later games</span></div>
+        <div id="fearless"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Champion tendencies</h2>
+        <div class="seg" id="champMode">
+          <button data-mode="prio" class="active">Priority (pick or ban)</button>
+          <button data-mode="pick">Picks</button>
+          <button data-mode="ban">Bans made</button>
+          <button data-mode="against">Banned against them</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="champTable" class="tbl"></table></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2>Draft phases</h2><span class="muted">What they do at each pick / ban slot</span></div>
+        <div id="phases" class="phases"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Player champion pools</h2><span class="muted">Games played per player</span></div>
+        <div id="pools" class="pools"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>Macro context</h2><span class="muted" id="macroScope"></span></div>
+      <div id="macro" class="macro"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Recent games</h2><span class="muted">Draft history in the current filter</span></div>
+      <div class="table-wrap"><table id="recent" class="tbl"></table></div>
+    </section>
+  </section>
+
+  <!-- ===================== DRAFT ROOM ===================== -->
+  <section id="view-draft" class="view">
+    <div class="filters card">
+      <label>Blue side
+        <select id="dBlue"></select>
+      </label>
+      <label>Red side
+        <select id="dRed"></select>
+      </label>
+      <label>Our side
+        <select id="dUs"><option value="0">Blue</option><option value="1">Red</option></select>
+      </label>
+      <label>Fearless rule
+        <select id="dFearless"><option value="hard">Hard Fearless</option><option value="soft">Soft Fearless</option><option value="off">Off</option></select>
+      </label>
+      <label>Series game
+        <select id="dGame"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      </label>
+      <button id="dUndo" class="ghost">Undo</button>
+      <button id="dResetGame" class="ghost">Reset game</button>
+      <button id="dNextGame" class="primary">Finish game → next</button>
+      <button id="dNewSeries" class="ghost">New series</button>
+    </div>
+
+    <div class="draft-layout">
+      <aside class="card slots" id="slotsBlue"></aside>
+      <section class="card board">
+        <div class="turn" id="turnInfo"></div>
+        <div class="winbar" id="winbar"></div>
+        <div class="board-tools">
+          <input id="champSearch" type="search" placeholder="Search champion ( / )" autocomplete="off">
+          <label class="chk"><input type="checkbox" id="showLocked" checked> Show unavailable</label>
+        </div>
+        <div id="champGrid" class="champ-grid"></div>
+        <div class="series-strip" id="seriesStrip"></div>
+      </section>
+      <aside class="card slots" id="slotsRed"></aside>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2>Suggestions for the current turn</h2><span class="muted" id="suggScope"></span></div>
+        <div id="suggestions"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Fearless pool</h2><span class="muted">Champions removed by earlier games</span></div>
+        <div id="fearlessPool"></div>
+        <details class="manual"><summary>Edit earlier games manually</summary><div id="manualPrev"></div></details>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===================== METHODOLOGY ===================== -->
+  <section id="view-method" class="view">
+    <section class="card prose" id="method"></section>
+  </section>
+</main>
+<footer class="foot">
+  <span>Draftloom · Pixelcraft</span>
+  <span id="footNote"></span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
