@@ -3,7 +3,7 @@
 **League of Legends macro scouting and a Fearless-Draft-ready draft organizer for coaching staff.**
 Built by **Pixelcraft** for *Cloud9 x JetBrains: Sky's The Limit Hackathon 2026*, Category 2 (LoL): Macro Scouting & Draft Management System.
 
-- Public demo (fictional sample data): https://draftloom-pixelcraft.netlify.app
+- Public demo (fictional sample data): https://draftloom.pages.dev
 - Source: https://github.com/pixelcraftslab/draftloom
 
 ## What it does

@@ -6,7 +6,7 @@ Status: draft. Not submitted.
 - **Tagline:** LoL draft prep for coaches: opponent pick/ban scouting, macro context and a Fearless-Draft-ready draft room.
 - **Category:** Category 2 (LoL): Macro Scouting & Draft Management System
 - **Code repository:** https://github.com/pixelcraftslab/draftloom
-- **Working demo:** https://draftloom-pixelcraft.netlify.app (public demo on fictional sample data; the official-data build runs locally, see README)
+- **Working demo:** https://draftloom.pages.dev (public demo on fictional sample data; the official-data build runs locally, see README)
 - **Demo video:** TODO — public YouTube link, under 3 minutes
 - **Team / author:** Pixelcraft
 
