@@ -4,7 +4,7 @@
 Input : a local clone of cloud9esports/stl-hackathon-2026-grid-starter (STL_DATA_DIR).
 Output: pipeline/out/games.json  (derived records; keep out of git and off public hosting).
 """
-import csv, json, os, re, sys, collections
+import csv, json, os, re, collections
 from pathlib import Path
 import zstandard
 
@@ -61,13 +61,12 @@ def parse_series(sid):
     cur_gid = None
     drafts = collections.defaultdict(dict)
     last_full = {}
-    starts = {}
 
-    def G(gid):
-        if gid not in games:
-            games[gid] = {"gid": gid, "session": session, "events": []}
-            order.append(gid)
-        return games[gid]
+    def game_record(game_id):
+        if game_id not in games:
+            games[game_id] = {"gid": game_id, "session": session, "events": []}
+            order.append(game_id)
+        return games[game_id]
 
     with zstandard.open(path, "rt", encoding="utf-8") as f:
         for line in f:
@@ -82,7 +81,7 @@ def parse_series(sid):
                     gid = game_id_of(e)
                     if gid:
                         cur_gid = gid
-                        G(gid)["startedAt"] = env["occurredAt"]
+                        game_record(gid)["startedAt"] = env["occurredAt"]
                     continue
                 if t == "series-!started-game":
                     gid = game_id_of(e)
@@ -95,7 +94,7 @@ def parse_series(sid):
                             for d in g.get("draftActions", []) or []:
                                 nm = (d.get("draftable") or {}).get("name")
                                 drafts[g["id"]][d["sequenceNumber"]] = [d["sequenceNumber"], d["type"], d["drafter"]["id"], nm]
-                    if gid: G(gid)
+                    if gid: game_record(gid)
                     continue
                 if e.get("includesFullState") and e.get("seriesState"):
                     for g in e["seriesState"].get("games", []) or []:
@@ -112,7 +111,7 @@ def parse_series(sid):
                 team = st.get("teamId")
                 if actor.get("type") == "team":
                     team = actor.get("id")
-                rec = G(gid)
+                rec = game_record(gid)
                 if t == "player-killed-player":
                     rec["events"].append(("kill", clk, team, st.get("side"), (e.get("target") or {}).get("state", {}).get("teamId")))
                 elif t == "player-destroyed-tower":

@@ -9,7 +9,22 @@ const fmtPct = (a, b) => (b ? `${pct(a, b)}%` : "–");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mmss = (s) => (s == null || s < 0 ? "–" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`);
 
-let D = null; // dataset
+/**
+ * Dataset loaded from data/dataset.json (see pipeline/build_dataset.py).
+ * @typedef {Object} Dataset
+ * @property {number} v
+ * @property {boolean} [sample]
+ * @property {string[]} champs
+ * @property {string[][]} teams                                  [teamId, name]
+ * @property {Object<string, string>} players           playerId -> name
+ * @property {string[]} leagues
+ * @property {string[]} patches
+ * @property {Array<*>} games                           compact per-game records, see "data model" below
+ * @property {string[]} macroFields                     names of the macro vector columns
+ * @property {string} [attribution]
+ */
+/** @type {Dataset} */
+let D = /** @type {*} */ (null); // dataset
 const C9_ID = "47351";
 
 // ---------------------------------------------------------------- data model
@@ -17,6 +32,7 @@ const C9_ID = "47351";
 // teams: [teamIdx, side(0 blue/1 red), won, roster[[playerId, champIdx]]]
 // draft: [seq, isPick, teamPos(0/1), champIdx]
 // macro: see D.macroFields
+/** @type {Object<string, number>} macro field name -> column index */
 const MF = {};
 function expand(g) {
   const [sid, gn, lg, pt, date, dur, teams, draft, macro] = g;
@@ -96,6 +112,15 @@ function globalStats() {
 const smooth = (w, n) => (w + 2) / (n + 4);
 
 // ---------------------------------------------------------------- scouting UI
+/** @type {Object<string, Element>} cached lookups for selectors used repeatedly */
+const EL = {};
+/**
+ * querySelector with caching for selectors that are looked up many times.
+ * @param {string} s
+ * @returns {*}
+ */
+const $c = (s) => EL[s] || (EL[s] = $(s));
+
 const F = { team: null, us: null, league: "", pFrom: 0, pTo: 999, side: "", game: "" };
 let champMode = "prio";
 
@@ -123,20 +148,20 @@ function renderScout() {
   readFilters();
   const rows = perspective(F.team, F);
   const name = teamName(F.team);
-  renderSummary(rows, name);
+  renderSummary(rows);
   renderBrief(rows, name);
   renderFearless(name);
-  renderChampTable(rows, name);
-  renderPhases(rows, name);
+  renderChampTable(rows);
+  renderPhases(rows);
   renderPools(rows);
-  renderMacro(rows, name);
+  renderMacro(rows);
   renderRecent(rows, name);
   $("#briefScope").textContent = `${name} · ${scopeText()}`;
   $("#macroScope").textContent = `${name} vs league average · ${scopeText()}`;
   saveHash();
 }
 
-function renderSummary(rows, name) {
+function renderSummary(rows) {
   const n = rows.length;
   const wins = rows.filter((p) => p.me[2] === 1).length;
   const blue = rows.filter((p) => p.me[1] === 0);
@@ -241,7 +266,7 @@ function renderFearless(name) {
   $("#fearless").innerHTML = `<div class="fear-grid">${cols.join("")}</div><p class="muted" style="margin:10px 0 0">${esc(name)} win rate by series game — ${wr}. Side and game-number filters above do not apply here, so the shift stays comparable.</p>`;
 }
 
-function renderChampTable(rows, name) {
+function renderChampTable(rows) {
   const n = rows.length;
   const S = [...champStats(rows).values()];
   const G = globalStats();
@@ -284,7 +309,7 @@ function slotLabel(side, type, idxInTeamType) {
   return `${side === 0 ? "B" : "R"} ${type} ${idxInTeamType}`;
 }
 
-function renderPhases(rows, name) {
+function renderPhases(rows) {
   // For each of the team's own actions in order, count champions.
   const counters = { ban: [], pick: [] };
   for (const p of rows) {
@@ -347,7 +372,7 @@ function leagueMacro() {
   return acc;
 }
 
-function renderMacro(rows, name) {
+function renderMacro(rows) {
   const n = rows.length;
   if (!n) { $("#macro").innerHTML = `<div class="empty">No games match these filters.</div>`; return; }
   const L = leagueMacro();
@@ -528,10 +553,9 @@ function renderWinbar() {
 
 function renderChampGrid() {
   const t = currentTurn();
-  const q = $("#champSearch").value.trim().toLowerCase();
+  const q = $c("#champSearch").value.trim().toLowerCase();
   const showLocked = $("#showLocked").checked;
   const lock = t ? unavailable(t.side) : new Map();
-  const fl = fearlessLocked();
   const GS = globalStats();
   const list = D.champs.map((nm, c) => ({ nm, c })).filter((x) => !q || x.nm.toLowerCase().includes(q))
     .sort((a, b) => {
@@ -605,7 +629,7 @@ function renderSuggestions() {
       const oppPrio = nO ? (o.picks + o.bannedAgainst) / nO : 0;
       const oppWr = smooth(o.pickWins, o.picks);
       const ourUse = nA ? a.picks / nA : 0;
-      score = 2.5 * oppPrio * (0.5 + oppWr) + 1.0 * gPres - 0.8 * ourUse;
+      score = 2.5 * oppPrio * (0.5 + oppWr) + gPres - 0.8 * ourUse;
       if (o.picks) why.push(`${teamName(other)} picked ${o.picks}/${nO} (${o.pickWins}–${o.picks - o.pickWins})`);
       if (o.bannedAgainst) why.push(`banned against them ${o.bannedAgainst}×`);
       if (a.picks) why.push(`we play it (${a.picks})`);
@@ -619,8 +643,7 @@ function renderSuggestions() {
   const rowsHtml = top.map((x) => {
     const sim = [...DR.actions, x.c];
     const p = predictBlue(sim);
-    const delta = Math.round((p - base) * 1000) / 10;
-    const blueDelta = delta; // from blue perspective
+    const blueDelta = Math.round((p - base) * 1000) / 10; // from blue perspective
     return `<tr><td><b>${esc(D.champs[x.c])}</b></td><td class="why">${x.why.map(esc).join(" · ")}</td><td class="num" title="Change in blue-side estimate">${blueDelta > 0 ? "+" : ""}${blueDelta.toFixed(1)} pts blue</td><td><button data-c="${x.c}">Choose</button></td></tr>`;
   }).join("");
   // fearless note
@@ -757,15 +780,14 @@ async function main() {
   $("#dUs").value = DR.us; $("#dFearless").value = DR.fearless; $("#dGame").value = DR.game;
   ["#dBlue", "#dRed", "#dUs", "#dFearless"].forEach((s) => $(s).addEventListener("change", renderDraft));
   $("#dGame").addEventListener("change", () => { DR.game = +$("#dGame").value; renderDraft(); });
-  $("#champSearch").addEventListener("input", renderChampGrid);
+  $c("#champSearch").addEventListener("input", renderChampGrid);
   $("#showLocked").addEventListener("change", renderChampGrid);
   $("#champGrid").addEventListener("click", (e) => { const b = e.target.closest(".cg"); if (b && !b.disabled) doAction(+b.dataset.c); });
   $("#suggestions").addEventListener("click", (e) => { const b = e.target.closest("button[data-c]"); if (b) doAction(+b.dataset.c); });
   $("#dUndo").addEventListener("click", () => { DR.actions.pop(); renderDraft(); });
   $("#dResetGame").addEventListener("click", () => { DR.actions = []; renderDraft(); });
   $("#dNextGame").addEventListener("click", () => {
-    const pk = picksOfGame(DR.actions);
-    DR.prev[DR.game - 1] = pk;
+    DR.prev[DR.game - 1] = picksOfGame(DR.actions);
     if (DR.game < 5) DR.game++;
     DR.actions = [];
     $("#dGame").value = DR.game;
@@ -780,9 +802,9 @@ async function main() {
     renderDraft();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && $("#view-draft").classList.contains("active") && document.activeElement !== $("#champSearch")) { e.preventDefault(); $("#champSearch").focus(); }
-    if (e.key === "Enter" && document.activeElement === $("#champSearch")) {
-      const first = $("#champGrid .cg:not(.locked)"); if (first) { doAction(+first.dataset.c); $("#champSearch").value = ""; renderChampGrid(); }
+    if (e.key === "/" && $("#view-draft").classList.contains("active") && document.activeElement !== $c("#champSearch")) { e.preventDefault(); $c("#champSearch").focus(); }
+    if (e.key === "Enter" && document.activeElement === $c("#champSearch")) {
+      const first = $("#champGrid .cg:not(.locked)"); if (first) { doAction(+first.dataset.c); $c("#champSearch").value = ""; renderChampGrid(); }
     }
   });
 

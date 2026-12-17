@@ -117,7 +117,6 @@ button.primary{background:var(--accent);color:#04211c;border:0;border-radius:8px
 .sugg .why{color:var(--muted);font-size:12px}
 .sugg button{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
 .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;margin-right:4px;background:rgba(94,234,212,.12);color:var(--accent)}
-.tag.warn{background:rgba(251,191,36,.12);color:var(--gold)}
 .fl-list{display:flex;flex-wrap:wrap;gap:6px}
 .fl{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid rgba(251,191,36,.45);color:var(--gold)}
 .fl.soft{border-style:dashed}

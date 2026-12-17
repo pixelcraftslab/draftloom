@@ -45,9 +45,6 @@ ORDER = [(0,'ban'),(1,'ban'),(0,'ban'),(1,'ban'),(0,'ban'),(1,'ban'),
          (1,'ban'),(0,'ban'),(1,'ban'),(0,'ban'),
          (1,'pick'),(0,'pick'),(0,'pick'),(1,'pick')]
 
-def weight(c, team, locked):
-    return 0 if c in locked else 1.0
-
 games = []
 date0 = 0
 sid = 500000

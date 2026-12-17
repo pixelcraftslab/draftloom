@@ -4,7 +4,7 @@ dataset the web app loads, and assemble a LOCAL site in local-official/.
 
 Both outputs are derived from licensed data: they are git-ignored and must not be published.
 """
-import json, os, shutil
+import json, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
