@@ -20,3 +20,4 @@ test/*.png
 # local inspection reports and scratch
 jetbrains-proof/
 __pycache__/
+media/
