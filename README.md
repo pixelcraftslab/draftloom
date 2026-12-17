@@ -78,7 +78,13 @@ scripts/build_site.py
 
 ## JetBrains tools
 
-See [SUBMISSION.md](SUBMISSION.md) for which JetBrains tools were used and what each did.
+The project ships shared JetBrains project settings in [`.idea/`](.idea). The sources were checked with the command-line inspections of WebStorm 2026.3 (`bin/inspect.sh`) and PyCharm Community 2025.3, and the findings were fixed; see the "Built with JetBrains" section in [SUBMISSION.md](SUBMISSION.md).
+
+```bash
+webstorm.sh inspect . '' /tmp/draftloom-inspections -v1   # or pycharm.sh inspect ...
+```
+
+A demo video script is in [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).
 
 ## License
 

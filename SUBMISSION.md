@@ -7,7 +7,7 @@ Status: draft. Not submitted.
 - **Category:** Category 2 (LoL): Macro Scouting & Draft Management System
 - **Code repository:** https://github.com/pixelcraftslab/draftloom
 - **Working demo:** https://draftloom.pages.dev (public demo on fictional sample data; the official-data build runs locally, see README)
-- **Demo video:** TODO — public YouTube link, under 3 minutes
+- **Demo video:** TODO — public YouTube link, up to 3 minutes (script and shot list: VIDEO_SCRIPT.md; record the local official-data build)
 - **Team / author:** Pixelcraft
 
 ## Text description
@@ -31,14 +31,35 @@ Pipeline: each GRID series feed is streamed from its .jsonl.zst file. The ordere
 
 Suggestion ranking: for a pick, weight the acting team's pick rate and smoothed win rate, global presence and strength, and the denial value of the opponent's priorities. For a ban, weight the opponent's pick rate and the rate at which others ban that champion against them, minus our own use of it. Win rates use a small prior toward 50%. The win-chance estimate is a logistic combination of team win rates, side and the global win rates of picked champions.
 
-## Tooling explanation (JetBrains)
+## Built with JetBrains
 
-TODO: state which JetBrains tool was used and what it did. The rules require at least one JetBrains tool (a JetBrains IDE, JetBrains Air or Junie). Committing the .idea / .junie / .air folder is encouraged as evidence.
+Draftloom was checked and cleaned up with two JetBrains IDEs, run headless on the project through their command-line tools:
 
-## Data note
+- **WebStorm 2026.3.1**: `inspect.sh` code inspections over the JavaScript, HTML, CSS and Markdown sources, plus a `format.sh` dry run.
+- **PyCharm Community 2025.3**: `inspect.sh` code inspections, which add the Python inspections for the data pipeline.
+
+What was done:
+
+1. **Project setup.** Added a shared `.idea/` project (module file, JavaScript language level) that excludes generated site builds (`dist/`, `dist-sample/`), the local official-data build and derived pipeline output, so inspections only look at source files. `workspace.xml` is ignored.
+2. **Baseline inspections.** WebStorm reported 125 findings and PyCharm 404 (including spell-checker hits on invented sample names and identifiers). Before the `.idea` exclusions, the generated copies of the site tripled many findings (422 and 1,746).
+3. **Fixes from the inspection results:**
+   - *Unresolved reference* (39 in `app.js`): the dataset loaded with `fetch` was untyped, so properties such as `D.leagues`, `D.patches`, `D.players` and `D.macroFields` were flagged. Added a JSDoc `@typedef` for the dataset and types for `D` and the macro-field index.
+   - *Unused local symbols*: removed an unused `name` parameter from four render functions and an unused `fearlessLocked()` result in the champion grid.
+   - *Pointless arithmetic* (`1.0 * gPres`) and two *redundant local variables* (`delta`, `pk`) simplified.
+   - *Duplicated selector*: cached the repeatedly looked-up `#champSearch` element.
+   - *Form input without label*: gave the champion search field an accessible `aria-label`.
+   - *Unused CSS selector*: removed the unused `.tag.warn` rule.
+   - Python: removed unused imports (`sys`, `os`), an unused `starts` dict and a dead `weight()` helper, and renamed the nested helper `G()` to `game_record()` (PEP 8 naming).
+4. **Re-inspection.** WebStorm findings went from 125 to 86 and PyCharm from 404 to 367. The remaining items were reviewed and are false positives or cosmetic: CSS classes added from JavaScript template strings are reported as unused, `style="width:…"` inside template literals is read as CSS, and spelling checks flag invented names.
+5. **Formatter.** The WebStorm formatter dry run found the Python files already well formed. For JS/CSS/HTML it would only re-indent the compact existing style, so the sources were left as they are.
+6. **Verification.** The pipeline re-run on the official data produced byte-identical output, the sample generator reproduced the same sample dataset, and browser smoke tests of the sample build, the local official-data build and the public demo passed without console errors.
+
+Junie was not used.
+
+## Data note## Data note
 
 The official GRID hackathon data is proprietary: no redistribution, and no committing it to a repo. The repository and the public demo therefore use a fictional sample dataset with the same schema. The official-data build is produced locally from a clone of the data repository.
 
 ## Bonus prize (optional)
 
-TODO: AI_SHOWCASE.md only if a JetBrains AI tool (Junie or Air) was actually used.
+Optional "Best AI-Powered Workflow Story". Junie and Air were not used. The bonus accepts a write-up about JetBrains IDEs too, so a short write-up of the WebStorm/PyCharm inspection workflow above could be entered (e.g. JETBRAINS_WORKFLOW.md). Not required.

@@ -16,3 +16,7 @@ public/data/
 dist-sample/
 test/node_modules/
 test/*.png
+
+# local inspection reports and scratch
+jetbrains-proof/
+__pycache__/
